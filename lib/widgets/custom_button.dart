@@ -16,7 +16,6 @@ class CustomButton extends StatelessWidget {
       child: ElevatedButton(
         onPressed: onPressed,
         style: ElevatedButton.styleFrom(
-          // Pill shape matches the rounded text fields
           shape: const StadiumBorder(),
           backgroundColor: Theme.of(context).primaryColor,
           foregroundColor: Colors.white,

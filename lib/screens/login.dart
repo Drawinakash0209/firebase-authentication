@@ -1,4 +1,6 @@
+import 'package:authentication_project/screens/home.dart';
 import 'package:authentication_project/screens/signup.dart';
+import 'package:authentication_project/services/auth_service.dart';
 import 'package:authentication_project/utils/validators.dart';
 import 'package:authentication_project/widgets/custom_button.dart';
 import 'package:authentication_project/widgets/textField.dart';
@@ -18,6 +20,9 @@ class _LoginScreenState extends State<LoginScreen> {
   final _emailController = TextEditingController();
   final _passwordController = TextEditingController();
 
+  final _authService = AuthService();
+  bool _isLoading = false;
+
   /// Always dispose controllers to avoid memory leaks
   @override
   void dispose() {
@@ -26,10 +31,33 @@ class _LoginScreenState extends State<LoginScreen> {
     super.dispose();
   }
 
-  void _onLoginPressed() {
-    // Triggers all field validators; proceeds only if all return null (valid)
-    if (_formKey.currentState!.validate()) {
-      // TODO: Connect Firebase Authentication — sign in with email & password
+  void _onLoginPressed() async {
+    if (!_formKey.currentState!.validate()) return;
+
+    setState(() {
+      _isLoading = true;
+    });
+
+    final error = await _authService.signIn(
+      email: _emailController.text,
+      password: _passwordController.text,
+    );
+
+    if (!mounted) return;
+
+    setState(() {
+      _isLoading = false;
+    });
+
+    if (error != null) {
+      ScaffoldMessenger.of(
+        context,
+      ).showSnackBar(SnackBar(content: Text(error)));
+    } else {
+      Navigator.pushReplacement(
+        context,
+        MaterialPageRoute(builder: (_) => const HomeScreen()),
+      );
     }
   }
 
@@ -86,8 +114,11 @@ class _LoginScreenState extends State<LoginScreen> {
                 ),
                 const SizedBox(height: 28),
 
+                _isLoading
+                    ? const Center(child: CircularProgressIndicator())
+                    : CustomButton(label: 'Login', onPressed: _onLoginPressed),
+
                 // ── Login Button ─────────────────────────────────────────────
-                CustomButton(label: 'Login', onPressed: _onLoginPressed),
                 const SizedBox(height: 16),
 
                 // ── Navigate to Sign Up ───────────────────────────────────────
